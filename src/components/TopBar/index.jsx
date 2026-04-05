@@ -1,28 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppBar, Toolbar, Typography } from '@mui/material';
 import { useLocation, useParams } from 'react-router-dom';
-import models from '../../modelData/models';
+import fetchModel from '../../lib/fetchModelData';
 
 function TopBar() {
   const location = useLocation();
   const { userId } = useParams();
+  const [userName, setUserName] = useState("");
 
-  // Lấy danh sách tất cả user để tìm tên cho chính xác
-  const allUsers = models.userListModel();
-
-  const getInfoName = () => {
-    if (!userId) return "";
-    // Tìm user có _id khớp với userId trên URL
-    const user = allUsers.find((u) => u._id === userId);
-    return user ? `${user.first_name} ${user.last_name}` : "";
-  };
+  useEffect(() => {
+    // Problem 2: Dùng fetchModel để lấy tên user mỗi khi userId thay đổi
+    if (userId) {
+      fetchModel(`/user/${userId}`)
+        .then((response) => {
+          setUserName(`${response.data.first_name} ${response.data.last_name}`);
+        })
+        .catch(() => setUserName(""));
+    } else {
+      setUserName("");
+    }
+  }, [userId]);
 
   let contextText = "";
-  // Kiểm tra xem URL có chứa /users/ hay /photos/ không
   if (location.pathname.includes("/users/")) {
-    contextText = `Details of ${getInfoName()}`;
+    contextText = `Details of ${userName}`;
   } else if (location.pathname.includes("/photos/")) {
-    contextText = `Photos of ${getInfoName()}`;
+    contextText = `Photos of ${userName}`;
   }
 
   return (
